@@ -2,11 +2,8 @@ import os
 import time
 import requests
 
-from dotenv import load_dotenv
 
-load_dotenv()
-
-API_KEY = os.getenv("ANAKIN_API_KEY") or ""
+API_KEY = os.environ.get("ANAKIN_API_KEY") or ""
 
 BASE_URL = "https://anakin.io/v1"
 
