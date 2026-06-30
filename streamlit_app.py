@@ -1,4 +1,5 @@
 import streamlit as st
+import pandas as pd
 
 from app.agent import DecisionAgent
 
@@ -75,28 +76,78 @@ if st.button("Analyze", type="primary"):
 
             st.header("🏆 Comparison")
 
-#            st.json(agentic["structured_data"])
+#            st.json(agentic["structured_data"])comparison = agentic["structured_data"]
             comparison = agentic["structured_data"]
+            # ---------- Normalize ----------
+            if isinstance(comparison, dict):
 
-            for device, info in comparison.items():
+                # New schema
+                if "comparison" in comparison:
+                    comparison = comparison["comparison"]
 
-                st.subheader(device)
+                    left_name = comparison["models"][0]
+                    right_name = comparison["models"][1]
 
+                    left_key = left_name.replace(" ", "_")
+                    right_key = right_name.replace(" ", "_")
 
-                for key, value in info.items():
+                    col1, col2 = st.columns(2)
 
-                    if isinstance(value, dict):
-                        st.write(f"### {key.title()}")
-                        st.json(value)
+                    with col1:
+                        st.subheader(left_name)
+                        st.write("### Pricing")
+                        st.write(comparison["pricing"].get(left_key))
 
-                    elif isinstance(value, list):
-                        st.write(f"### {key.title()}")
-                        st.write(value)
+                        st.write("### Strengths")
+                        for s in comparison["strengths"].get(left_key, []):
+                            st.write("•", s)
 
-                    else:
-                        st.write(f"### {key.title()}")
-                        st.write(value)
+                        st.write("### Weaknesses")
+                        for w in comparison["weaknesses"].get(left_key, []):
+                            st.write("•", w)
 
+                    with col2:
+                        st.subheader(right_name)
+                        st.write("### Pricing")
+                        st.write(comparison["pricing"].get(right_key))
+
+                        st.write("### Strengths")
+                        for s in comparison["strengths"].get(right_key, []):
+                            st.write("•", s)
+
+                        st.write("### Weaknesses")
+                        for w in comparison["weaknesses"].get(right_key, []):
+                            st.write("•", w)
+
+                    st.success(comparison["recommendation"])
+
+                # Old schema (product names as keys)
+                else:
+
+                    devices = list(comparison.values())
+
+                    left = devices[0]
+                    right = devices[1]
+
+                    col1, col2 = st.columns(2)
+
+                    with col1:
+                        st.subheader(left["name"])
+
+                        for k, v in left.items():
+                            if k == "name":
+                                continue
+                            st.write(f"### {k}")
+                            st.write(v)
+
+                    with col2:
+                        st.subheader(right["name"])
+
+                        for k, v in right.items():
+                            if k == "name":
+                                continue
+                            st.write(f"### {k}")
+                            st.write(v)
         st.header("🛒 Amazon Results")
 
         if amazon:
